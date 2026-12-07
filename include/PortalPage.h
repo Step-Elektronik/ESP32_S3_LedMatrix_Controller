@@ -77,7 +77,7 @@ constexpr char homeHtml[] PROGMEM = R"HTML(<!doctype html>
       background: #03070c; box-shadow: inset 0 0 28px rgba(0,0,0,.85);
     }
     .stage {
-      position: relative; width: 100%; overflow: hidden; user-select: none; touch-action: none;
+      position: relative; width: 100%; margin-inline: auto; overflow: hidden; user-select: none; touch-action: none;
       background-color: #050709;
       background-image: radial-gradient(circle,rgba(255,255,255,.13) 0 1px,transparent 1.25px);
       box-shadow: 0 0 25px rgba(15,70,130,.12);
@@ -91,6 +91,9 @@ constexpr char homeHtml[] PROGMEM = R"HTML(<!doctype html>
       color: rgba(190,211,238,.7); font-size: clamp(8px,1.2vw,11px); font-weight: 800; border-radius: 5px; background: rgba(5,10,16,.7);
     }
     .panel-count { position: absolute; right: 5px; bottom: 4px; color: rgba(160,181,209,.58); font-size: 9px; pointer-events: none; }
+    .panel-grid.dense .panel-label { left: 2px; top: 2px; padding: 1px 3px; font-size: 9px; }
+    .panel-grid.dense .panel-count { right: 3px; bottom: 2px; }
+    @media (max-width: 760px) { .panel-grid.dense .panel-count { display: none; } }
     .item-layer { z-index: 3; pointer-events: none; }
     .display-item {
       position: absolute; max-width: none; color: #ff0000; cursor: grab; pointer-events: auto; touch-action: none;
@@ -657,6 +660,9 @@ R"HTML(</span></footer>
       function renderStage() {
         const total = state.rows * state.columns;
         stage.style.aspectRatio = width() + ' / ' + height();
+        // Tall layouts such as 2x8 would otherwise run far below the screen.
+        stage.style.maxWidth = `calc(72vh * ${(width() / height()).toFixed(4)})`;
+        grid.classList.toggle('dense', state.columns > 4 || state.rows > 4);
         grid.style.gridTemplateColumns = `repeat(${state.columns},1fr)`;
         grid.style.gridTemplateRows = `repeat(${state.rows},1fr)`;
         grid.replaceChildren();
@@ -1474,12 +1480,13 @@ constexpr char settingsHtml[] PROGMEM = R"HTML(<!doctype html>
           </div>
           <div class="field">
             <label for="rows">Satır sayısı</label>
-            <input id="rows" name="rows" type="number" min="1" max="4" required>
+            <input id="rows" name="rows" type="number" min="1" max="8" required>
           </div>
           <div class="field">
             <label for="columns">Sütun sayısı</label>
-            <input id="columns" name="columns" type="number" min="1" max="4" required>
+            <input id="columns" name="columns" type="number" min="1" max="8" required>
           </div>
+          <p class="sleep-hint" id="panel-limit-hint">Bir satırda veya sütunda en fazla 8 panel, toplamda en fazla 16 panel kullanılabilir (örneğin 8×2, 4×4, 2×8). Toplam 16'yı aşarsa diğer kenar otomatik olarak küçültülür.</p>
           <div class="field full">
             <label for="brightness">Parlaklık</label>
             <div class="range-row"><input id="brightness" name="brightness" type="range" min="0" max="255"><output id="brightness-value">64</output></div>
@@ -2441,9 +2448,19 @@ R"HTML(</footer>
       byId('count').value = (Number(byId('rows').value) || 0) * (Number(byId('columns').value) || 0);
     }
 
+    // Device limits; /api/settings reports them, these are the fallbacks.
+    const panelLimits = {rows: 8, columns: 8, count: 16};
+
     function limitPanelDimension(event) {
       if (event.target.value === '') return updatePanelCount();
-      event.target.value = Math.min(4, Math.max(1, Number(event.target.value) || 1));
+      const edited = event.target;
+      const other = byId(edited.id === 'rows' ? 'columns' : 'rows');
+      const editedMax = edited.id === 'rows' ? panelLimits.rows : panelLimits.columns;
+      const value = Math.min(editedMax, Math.max(1, Number(edited.value) || 1));
+      if (String(value) !== edited.value) edited.value = value;
+      // Keep the whole layout within the panel limit: 8 x 2 is allowed, 8 x 4 is not.
+      const otherMax = Math.max(1, Math.floor(panelLimits.count / value));
+      if ((Number(other.value) || 0) > otherMax) other.value = otherMax;
       updatePanelCount();
     }
 
@@ -2682,6 +2699,11 @@ R"HTML(</footer>
         byId('hub12DataInverted').checked = data.panel.hub12DataInverted !== false;
         byId('hub12OeInverted').checked = data.panel.hub12OeInverted !== false;
         byId('scan').value = data.panel.scan;
+        if (data.panel.maxRows) panelLimits.rows = Number(data.panel.maxRows);
+        if (data.panel.maxColumns) panelLimits.columns = Number(data.panel.maxColumns);
+        if (data.panel.maxCount) panelLimits.count = Number(data.panel.maxCount);
+        byId('rows').max = panelLimits.rows;
+        byId('columns').max = panelLimits.columns;
         byId('rows').value = data.panel.rows;
         byId('columns').value = data.panel.columns;
         byId('brightness').value = data.panel.brightness;

@@ -116,6 +116,7 @@
     ['Panel sayısı', 'Panel count', 'Panelanzahl', 'Número de paneles', 'عدد اللوحات'],
     ['Satır sayısı', 'Row count', 'Zeilenanzahl', 'Número de filas', 'عدد الصفوف'],
     ['Sütun sayısı', 'Column count', 'Spaltenanzahl', 'Número de columnas', 'عدد الأعمدة'],
+    ["Bir satırda veya sütunda en fazla 8 panel, toplamda en fazla 16 panel kullanılabilir (örneğin 8×2, 4×4, 2×8). Toplam 16'yı aşarsa diğer kenar otomatik olarak küçültülür.", 'A row or column can hold up to 8 panels, with at most 16 panels in total (for example 8×2, 4×4, 2×8). If the total would exceed 16, the other side is reduced automatically.', 'Eine Zeile oder Spalte kann bis zu 8 Panels aufnehmen, insgesamt höchstens 16 Panels (zum Beispiel 8×2, 4×4, 2×8). Würde die Summe 16 überschreiten, wird die andere Seite automatisch verkleinert.', 'Una fila o columna admite hasta 8 paneles, con un máximo de 16 paneles en total (por ejemplo 8×2, 4×4, 2×8). Si el total supera 16, el otro lado se reduce automáticamente.', 'يمكن أن يحتوي الصف أو العمود على 8 لوحات كحد أقصى، وعلى 16 لوحة كحد أقصى في المجموع (مثل 8×2 و4×4 و2×8). إذا تجاوز المجموع 16 يتم تقليل الجانب الآخر تلقائياً.'],
     ['Parlaklık', 'Brightness', 'Helligkeit', 'Brillo', 'السطوع'],
     ['Panel bağlantı şekli', 'Panel connection layout', 'Panel-Verbindungsart', 'Disposición de conexión del panel', 'تخطيط توصيل اللوحة'],
     ['Sol üstten aşağı', 'Top left, downward', 'Oben links, abwärts', 'Desde arriba a la izquierda, hacia abajo', 'من أعلى اليسار إلى الأسفل'],

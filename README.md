@@ -8,7 +8,7 @@ Firmware aynı zamanda Modbus RTU slave, dijital giriş sayacı, DS3231 gerçek 
 
 | Özellik | Değer |
 |---|---|
-| Firmware sürümü | `0.17.0` |
+| Firmware sürümü | `0.18.0` |
 | Mikrodenetleyici hedefi | ESP32-S3 |
 | PlatformIO kartı | `esp32-s3-devkitc1-n8r2` |
 | Önerilen modül | ESP32-S3-WROOM-1-N8R2 |
@@ -16,7 +16,7 @@ Firmware aynı zamanda Modbus RTU slave, dijital giriş sayacı, DS3231 gerçek 
 | Framework | Arduino |
 | Panel boyutu | 32×16 piksel |
 | Desteklenen tarama | RGB: 1/4 ve 1/8 scan; tek renk HUB12: 1/4 scan |
-| En fazla yerleşim | 4 satır × 4 sütun, toplam 16 panel |
+| En fazla yerleşim | Bir satır veya sütunda 8 panel, toplam 16 panel (ör. 8×2, 4×4, 2×8) |
 | Panel başına içerik | En fazla 2 TextBox/ValueBox |
 | Web arayüzü dilleri | Türkçe, İngilizce, Almanca, İspanyolca, Arapça |
 
@@ -27,7 +27,7 @@ Firmware aynı zamanda Modbus RTU slave, dijital giriş sayacı, DS3231 gerçek 
 - ESP32-S3 LCD_CAM/GDMA tabanlı paralel panel çıkışı
 - 1/4 scan `P10RGB-3535-DP-4S` özel piksel eşlemesi
 - 1/8 scan standart iki taramalı panel eşlemesi
-- 1×1 ile 4×4 arasında panel yerleşimi
+- 1×1 ile 8×2 / 2×8 arasında, toplam 16 panele kadar serbest panel yerleşimi
 - Sekiz farklı düz ve zigzag panel zincirleme yönü
 - Web üzerinde gerçek font bitmap'leriyle piksel hassasiyetinde önizleme
 - Sürükle-bırak TextBox ve ValueBox konumlandırma
@@ -261,7 +261,7 @@ Varsayılan AP parolası yalnızca ilk kurulum içindir ve cihaz devreye alınma
 3. Telefon/bilgisayardan `STEP-RGB` Wi-Fi ağına bağlanın.
 4. Varsayılan parola olarak `00000000` kullanın.
 5. Captive portal otomatik açılmazsa `http://192.168.4.1/` adresini açın.
-6. Ayarlar sayfasından panel scan oranını, satır/sütun sayısını ve fiziksel zincirleme yönünü seçin.
+6. Ayarlar sayfasından panel scan oranını, satır/sütun sayısını ve fiziksel zincirleme yönünü seçin. Bir satır veya sütun en fazla 8 panel olabilir; satır × sütun 16'yı aşarsa sayfa diğer kenarı otomatik olarak küçültür (ör. 8 sütun girildiğinde satır en fazla 2 olur).
 7. Kırmızı, yeşil ve mavi panel testlerini çalıştırarak renk/sinyal bağlantılarını doğrulayın.
 8. AP parolasını değiştirin; ardından saat/tarih (veya NTP), Wi-Fi STA, Modbus ve alarm ayarlarını yapılandırın.
 9. Ana editörden TextBox/ValueBox öğelerini ekleyip panele uygulayın.
@@ -602,7 +602,7 @@ Aynı ağda çok sayıda cihaz kullanılırken her birinin IP adresini tek tek b
 
 - **Ağ taraması:** Taranacak ağ `192.168.1.0/24`, kısaca `192.168.1` ya da `192.168.1.20-192.168.1.80` biçiminde yazılır (en fazla 1024 adres). Sayfa her adresin `/api/discover` uç noktasını aynı anda 48 istekle sorar; /24'lük bir ağ birkaç saniyede taranır. Tek bir cihaz IP adresiyle de eklenebilir.
 - **Cihazların ayırt edilmesi:** Tarayıcıdaki bir sayfa Wi-Fi yayınlarını (beacon) ve onlara eklenebilecek üreticiye özel verileri okuyamaz; bu yüzden ayırt etme HTTP üzerinden yapılır. Her cihaz `/api/discover` yanıtında `"device":"STEP-RGB"` ve `"vendor":"Step Elektronik"` imzasını, MAC adresinden türetilen değişmez kimliğini, cihaz adını, sürümünü ve panel bilgisini bildirir. Yalnızca bu imzayı taşıyan yanıtlar listeye girer; kimlik sayesinde IP adresi değişen cihaz yine aynı kart olarak görünür. Ayrıca her cihaz mDNS ile `_step-rgb._tcp` servisini duyurur; DNS-SD destekleyen ağ araçları da cihazları bu servis türüyle ayırt edebilir.
-- **Kartlar:** Cihaz adı, IP adresi, `step-rgb-xxxx.local` ağ adı, sürüm, panel tipi ve yerleşimi, Wi-Fi sinyal gücü ve çalışma süresi gösterilir. GitHub'daki son sürümden eski cihazlarda “Güncelleme var” rozeti çıkar. Liste 15 saniyede bir yenilenir; iki kez yanıt vermeyen cihaz çevrimdışı görünür.
+- **Kartlar:** Cihaz adı, IP adresi, `step-rgb-xxxx.local` ağ adı, sürüm, panel tipi, yerleşimi (sütun × satır, toplam panel sayısı ve küçük bir yerleşim çizimi), Wi-Fi sinyal gücü ve çalışma süresi gösterilir. GitHub'daki son sürümden eski cihazlarda “Güncelleme var” rozeti çıkar. Liste 15 saniyede bir yenilenir; iki kez yanıt vermeyen cihaz çevrimdışı görünür.
 - **Bul:** Seçilen cihazın paneli 6 saniye boyunca yanıp söner, böylece cihaz salonda kolayca bulunur.
 - **Editör / Ayarlar:** Cihazın kendi arayüzü sayfanın içinde açılır; “Yeni sekmede aç” ile ayrı sekmede de açılabilir. Bütün ayarlar cihazın kendi arayüzünden yapıldığı için yönetici sayfası her firmware özelliğini doğrudan destekler.
 - Taranan ağ ve bulunan cihazlar tarayıcıda hatırlanır; sayfa yeniden açıldığında bilinen cihazlar hemen yoklanır.
@@ -902,7 +902,7 @@ ESP32_S3_LedMatrix_Controller/
 - Yalnızca 32×16, 1/4 veya 1/8 scan panel düzenleri desteklenir.
 - Tek renk panellerde yalnızca Freetronics DMD ile aynı eşlemeye sahip 32×16, 1/4 taramalı HUB12 P10 modüller desteklenir; piksel açık/kapalıdır, iki renkli modüllerin yeşil kanalı kullanılmaz.
 - D/E satır adresi gerektiren 1/16 ve 1/32 scan paneller mevcut pin planıyla desteklenmez.
-- En fazla 4×4 panel ve panel başına 2 içerik kutusu kullanılabilir.
+- Bir satırda veya sütunda en fazla 8, toplamda en fazla 16 panel (ör. 8×2, 4×4, 2×8) ve panel başına 2 içerik kutusu kullanılabilir.
 - Toplam içerik kapasitesi en fazla 32 kutudur.
 - TextBox metni en fazla 47 UTF-8 byte olabilir.
 - ValueBox değerleri en geç 200 ms içinde flash'a yazılır; elektrik kesilmeden hemen önceki en fazla 200 ms'lik değişiklik kaybolabilir.

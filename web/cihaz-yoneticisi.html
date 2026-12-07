@@ -87,6 +87,9 @@
     .facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 13px; }
     .facts dt { color: #8195b2; }
     .facts dd { margin: 0; color: #dce9fa; }
+    .layout { display: grid; gap: 2px; width: max-content; margin-top: 6px; padding: 3px; border-radius: 5px; background: #03070c; }
+    .layout span { border-radius: 2px; background: rgba(77,160,255,.55); box-shadow: inset 0 0 0 1px rgba(160,205,255,.35); }
+    .layout.mono span { background: rgba(255,92,70,.55); box-shadow: inset 0 0 0 1px rgba(255,170,150,.35); }
     .note { margin: 0; color: #ffd995; font-size: 12px; line-height: 1.4; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .empty { padding: 34px 20px; color: #8297b4; text-align: center; line-height: 1.6; border: 1px dashed rgba(255,255,255,.14); border-radius: 16px; }
@@ -432,8 +435,25 @@
         node.addEventListener('click', handler);
         return node;
       }
-      function fact(list, label, value) {
-        list.append(element('dt', '', label), element('dd', '', value));
+      function fact(list, label, value, extra) {
+        const detail = element('dd', '', value);
+        if (extra) detail.append(extra);
+        list.append(element('dt', '', label), detail);
+      }
+      // Small picture of the panel arrangement: columns x rows, one cell per
+      // 32x16 panel. Layouts range from 1x1 to 8x2 / 2x8 (16 panels at most).
+      function panelLayout(panel) {
+        const columns = Math.max(1, Number(panel.columns) || 1);
+        const rows = Math.max(1, Number(panel.rows) || 1);
+        const cellWidth = Math.max(8, Math.min(28, Math.floor(200 / columns), Math.floor(176 / rows)));
+        const cellHeight = Math.max(4, Math.round(cellWidth / 2));
+        const grid = element('div', 'layout' + (Number(panel.type) === 1 ? ' mono' : ''));
+        grid.style.gridTemplateColumns = `repeat(${columns}, ${cellWidth}px)`;
+        grid.style.gridAutoRows = `${cellHeight}px`;
+        grid.setAttribute('role', 'img');
+        grid.setAttribute('aria-label', `${columns} sütun, ${rows} satır panel yerleşimi`);
+        for (let index = 0; index < columns * rows; index++) grid.append(element('span'));
+        return grid;
       }
 
       function deviceCard(device) {
@@ -460,7 +480,12 @@
 
         if (device.online && data.panel) {
           const facts = element('dl', 'facts');
-          fact(facts, 'Panel', `${data.panel.columns} × ${data.panel.rows} • ${Number(data.panel.type) === 1 ? 'Tek renk (HUB12)' : 'RGB (HUB75)'}`);
+          const panelTotal = (Number(data.panel.columns) || 0) * (Number(data.panel.rows) || 0);
+          fact(
+            facts,
+            'Panel',
+            `${data.panel.columns} × ${data.panel.rows} (${panelTotal} panel) • ${Number(data.panel.type) === 1 ? 'Tek renk (HUB12)' : 'RGB (HUB75)'}`,
+            panelLayout(data.panel));
           fact(facts, 'Wi-Fi', data.rssi ? `${data.rssi} dBm` : 'Yalnızca cihazın kendi ağı');
           fact(facts, 'Çalışma süresi', formatUptime(Number(data.uptime) || 0));
           fact(facts, 'Kimlik', device.id);

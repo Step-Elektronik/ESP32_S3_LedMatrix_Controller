@@ -15,7 +15,7 @@
 #endif
 
 #ifndef FIRMWARE_VERSION
-#define FIRMWARE_VERSION "0.17.0"
+#define FIRMWARE_VERSION "0.18.0"
 #endif
 
 namespace AppConfig {
@@ -161,9 +161,18 @@ constexpr uint16_t displayWidth = panelWidth * panelColumns;
 constexpr uint16_t displayHeight = panelHeight * panelRows;
 constexpr uint8_t panelBrightness = 64;
 constexpr uint8_t panelTestMaximumBrightness = 32;
-constexpr uint8_t maxPanelRows = 4;
-constexpr uint8_t maxPanelColumns = 4;
-constexpr uint8_t maxPanelCount = maxPanelRows * maxPanelColumns;
+// A row or a column may hold up to 8 panels (8x2, 2x8, 4x4 ...), but the
+// whole layout is limited to 16 panels: the DMA buffers, the content list
+// and the panel numbering are sized for that count.
+constexpr uint8_t maxPanelRows = 8;
+constexpr uint8_t maxPanelColumns = 8;
+constexpr uint8_t maxPanelCount = 16;
+static_assert(
+  maxPanelCount <= maxPanelRows * maxPanelColumns,
+  "maxPanelCount must fit in the largest layout");
+static_assert(
+  panelWidth * maxPanelColumns <= 256 && panelHeight * maxPanelRows <= 256,
+  "Content coordinates are stored and parsed as 8-bit values");
 
 constexpr uint32_t startupColorDurationMs = 500;
 constexpr uint32_t watchdogTimeoutMs = 20000;

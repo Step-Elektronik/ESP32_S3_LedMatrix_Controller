@@ -1976,6 +1976,12 @@ String PortalApplication::buildSettingsJson()
   json += panel.columns;
   json += F(",\"count\":");
   json += panel.panelCount();
+  json += F(",\"maxRows\":");
+  json += AppConfig::maxPanelRows;
+  json += F(",\"maxColumns\":");
+  json += AppConfig::maxPanelColumns;
+  json += F(",\"maxCount\":");
+  json += AppConfig::maxPanelCount;
   json += F(",\"brightness\":");
   json += panel.brightness;
   json += F(",\"connectionStyle\":");
