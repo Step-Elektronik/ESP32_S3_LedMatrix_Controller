@@ -8,7 +8,7 @@ Firmware aynı zamanda Modbus RTU slave, dijital giriş sayacı, DS3231 gerçek 
 
 | Özellik | Değer |
 |---|---|
-| Firmware sürümü | `0.18.0` |
+| Firmware sürümü | `0.18.1` |
 | Mikrodenetleyici hedefi | ESP32-S3 |
 | PlatformIO kartı | `esp32-s3-devkitc1-n8r2` |
 | Önerilen modül | ESP32-S3-WROOM-1-N8R2 |
@@ -717,13 +717,15 @@ HTML, çeviri betiği ve font verileri cihazdan `no-store` başlıklarıyla sunu
 - Node.js; portal varlıklarını yeniden üretmek için
 - USB veya UART bağlantısı
 
-Bağımlılıklar [`platformio.ini`](platformio.ini) tarafından otomatik indirilir:
+Bağımlılıklar [`platformio.ini`](platformio.ini) tarafından otomatik indirilir. Sürümler test edilen sürümlere sabitlenmiştir; yerel derleme ile GitHub Actions derlemesi aynı kütüphaneleri kullanır:
 
-- ESP32 HUB75 LED MATRIX PANEL DMA Display `^3.0.15`
-- FastLED `^3.10.3`
-- Adafruit GFX Library `^1.12.6`
-- RTClib `^2.1.4`
+- ESP32 HUB75 LED MATRIX PANEL DMA Display `3.0.15` (3.1.x sürümünde `VirtualMatrixPanel_T` yapısı değiştiği için kullanılmaz)
+- FastLED `3.10.3`
+- Adafruit GFX Library `1.12.6` ve Adafruit BusIO `1.17.4`
+- RTClib `2.1.4`
 - Proje içi SHT40, TMP112 ve HDC2022 sürücüleri
+
+Bir kütüphaneyi güncellemek için `platformio.ini` içindeki sürümü değiştirip donanımda test edin.
 
 ### PlatformIO komutları
 

@@ -15,7 +15,7 @@
 #endif
 
 #ifndef FIRMWARE_VERSION
-#define FIRMWARE_VERSION "0.18.0"
+#define FIRMWARE_VERSION "0.18.1"
 #endif
 
 namespace AppConfig {
