@@ -75,12 +75,17 @@ private:
   void runCheck();
   void runInstall();
   bool fetchManifest(Manifest &manifest, String &error);
+  // false, with the free memory in the error text, when a TLS connection
+  // would not fit.
+  bool enoughMemory(String &error) const;
   void setState(OnlineUpdateState state, const String &message);
 
   WiFiApplication &wifi_;
   BootGuardService &bootGuard_;
   Preferences preferences_;
   bool storageReady_ = false;
+  // mbedTLS allocates from PSRAM (see begin()).
+  bool tlsInPsram_ = false;
 
   mutable std::mutex mutex_;
   // Guarded by mutex_.

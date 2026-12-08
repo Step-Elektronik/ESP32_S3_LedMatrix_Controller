@@ -15,7 +15,7 @@
 #endif
 
 #ifndef FIRMWARE_VERSION
-#define FIRMWARE_VERSION "0.18.1"
+#define FIRMWARE_VERSION "0.18.2"
 #endif
 
 namespace AppConfig {
@@ -56,8 +56,12 @@ constexpr uint32_t firstCheckDelayMs = 2UL * 60UL * 1000UL;
 constexpr uint32_t checkIntervalMs = 24UL * 60UL * 60UL * 1000UL;
 constexpr uint32_t retryIntervalMs = 60UL * 60UL * 1000UL;
 constexpr uint32_t httpTimeoutMs = 15000;
-// A TLS connection needs roughly 40 KB of internal RAM.
+// A TLS connection needs roughly 40 KB at once. With PSRAM the TLS buffers
+// are placed there and only the HTTP buffers use internal RAM; without PSRAM
+// everything comes from internal RAM.
 constexpr size_t minimumFreeHeap = 48UL * 1024UL;
+constexpr size_t minimumFreeInternalWithPsram = 16UL * 1024UL;
+constexpr size_t minimumPsramBlock = 64UL * 1024UL;
 } // namespace OnlineUpdate
 
 namespace TimeSync {

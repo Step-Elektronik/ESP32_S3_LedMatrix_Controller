@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <esp_heap_caps.h>
 
 #include "AlarmApplication.h"
 #include "AppConfig.h"
@@ -117,6 +118,14 @@ void setup()
   timeSyncApplication.begin();
   onlineUpdateService.begin();
   portalApplication.begin();
+
+  // The panel's DMA buffers take internal RAM in proportion to the panel
+  // count; this line shows what is left for networking and updates.
+  Serial.printf(
+    "Free memory after start: internal %u KB (largest block %u KB), PSRAM %u KB\n",
+    static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024U),
+    static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024U),
+    static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024U));
 }
 
 void loop()

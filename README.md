@@ -8,7 +8,7 @@ Firmware aynı zamanda Modbus RTU slave, dijital giriş sayacı, DS3231 gerçek 
 
 | Özellik | Değer |
 |---|---|
-| Firmware sürümü | `0.18.1` |
+| Firmware sürümü | `0.18.2` |
 | Mikrodenetleyici hedefi | ESP32-S3 |
 | PlatformIO kartı | `esp32-s3-devkitc1-n8r2` |
 | Önerilen modül | ESP32-S3-WROOM-1-N8R2 |
@@ -660,6 +660,7 @@ Ayarlar → Yazılım Güncelleme → **Çevrimiçi güncelleme** bölümü:
 - İndirilen dosyanın boyutu ve SHA-256 özeti `firmware.json` ile karşılaştırılır, ardından ESP32 imaj doğrulaması yapılır. Uyuşmazlıkta güncelleme iptal edilir ve çalışan firmware değişmez. Bağlantı, cihazın gömülü kök sertifika paketiyle doğrulanır.
 - Kurulumdan sonra cihaz yeniden başlar; sayfa cihaz açılınca kendiliğinden yenilenir. Yeni firmware yukarıda anlatılan şekilde onaylanır.
 - İndirme ve flash'a yazma ayrı bir görevde yapılır; panel ve portal çalışmaya devam eder. Çevrimiçi güncelleme sürerken dosyadan yükleme reddedilir.
+- **Bellek:** Bir TLS bağlantısı aynı anda yaklaşık 40 KB bellek ister. Panelin DMA tamponları panel sayısıyla orantılı olarak dahili RAM'i kullandığından TLS tamponları PSRAM'den ayrılır (firmware 0.18.2 ve sonrası); bağlantı için en az 16 KB boş dahili RAM ve 64 KB'lık boş PSRAM bloğu aranır. PSRAM yoksa 48 KB boş dahili RAM gerekir. Bellek yetmezse hata mesajında ölçülen değer görünür (ör. “Yetersiz bellek; güncelleme sunucusuna bağlanılamadı: RAM 31 KB, PSRAM 1800 KB”). Seri monitörde açılışın sonunda `Free memory after start: …` satırı kalan belleği gösterir. 0.18.2 öncesi bir sürümde bu hata çıkıyorsa güncelleme **Dosyadan güncelleme** ile yapılabilir: `firmware` dalındaki `firmware.bin` indirilip portaldan yüklenir.
 
 SHA-256 denetimi bozuk veya yarım indirmeyi yakalar; GitHub hesabının ele geçirilmesine karşı koruma sağlamaz. Hesapta iki adımlı doğrulama açık tutulmalı ve master dalına yalnızca güvenilen kişiler push yapabilmelidir.
 

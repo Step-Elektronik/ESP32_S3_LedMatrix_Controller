@@ -6,6 +6,7 @@
 #include <esp_heap_caps.h>
 #include <esp_http_client.h>
 #include <esp_ota_ops.h>
+#include <mbedtls/platform.h>
 #include <mbedtls/sha256.h>
 
 #include "AppConfig.h"
@@ -148,6 +149,32 @@ String withDetail(const char *message, const String &detail)
   return text;
 }
 
+// The framework's mbedTLS takes its memory from internal RAM
+// (CONFIG_MBEDTLS_INTERNAL_MEM_ALLOC). A TLS session needs about 40 KB at
+// once, and the panel's DMA buffers also live in internal RAM, so with a large
+// panel layout the update check failed for lack of memory. With PSRAM the TLS
+// buffers go there instead, as ESP-IDF's "external memory" option does;
+// internal RAM is still used when PSRAM is full.
+void *tlsCalloc(size_t count, size_t size)
+{
+  void *memory = heap_caps_calloc(count, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (memory == nullptr) {
+    memory = heap_caps_calloc(count, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  }
+  return memory;
+}
+
+// Also frees blocks that were allocated before the allocator was switched.
+void tlsFree(void *memory)
+{
+  heap_caps_free(memory);
+}
+
+String kilobytes(size_t bytes)
+{
+  return String(static_cast<unsigned>(bytes / 1024U)) + " KB";
+}
+
 // Opens an HTTPS GET, verified against the built-in root certificate
 // bundle, and follows redirects. Returns nullptr and an error text on failure.
 esp_http_client_handle_t openHttps(
@@ -209,6 +236,14 @@ OnlineUpdateService::OnlineUpdateService(
 
 void OnlineUpdateService::begin()
 {
+  if (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0) {
+    mbedtls_platform_set_calloc_free(&tlsCalloc, &tlsFree);
+    tlsInPsram_ = true;
+  }
+  Serial.printf(
+    "Online update: TLS memory in %s.\n",
+    tlsInPsram_ ? "PSRAM" : "internal RAM");
+
   storageReady_ = preferences_.begin(preferencesNamespace, false);
   if (!storageReady_) {
     Serial.println("ERROR: Online update storage could not be opened.");
@@ -424,10 +459,31 @@ void OnlineUpdateService::setState(OnlineUpdateState state, const String &messag
   state_ = state;
 }
 
+bool OnlineUpdateService::enoughMemory(String &error) const
+{
+  const size_t internalFree = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  const size_t psramBlock = tlsInPsram_
+    ? heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+    : 0;
+  const bool enough = tlsInPsram_
+    ? internalFree >= AppConfig::OnlineUpdate::minimumFreeInternalWithPsram
+        && psramBlock >= AppConfig::OnlineUpdate::minimumPsramBlock
+    : internalFree >= AppConfig::OnlineUpdate::minimumFreeHeap;
+  if (enough) {
+    return true;
+  }
+
+  String detail = String("RAM ") + kilobytes(internalFree);
+  if (tlsInPsram_) {
+    detail += String(", PSRAM ") + kilobytes(psramBlock);
+  }
+  error = withDetail(UI_TEXT("Yetersiz bellek; güncelleme sunucusuna bağlanılamadı"), detail);
+  return false;
+}
+
 bool OnlineUpdateService::fetchManifest(Manifest &manifest, String &error)
 {
-  if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < AppConfig::OnlineUpdate::minimumFreeHeap) {
-    error = UI_TEXT("Yetersiz bellek; güncelleme sunucusuna bağlanılamadı.");
+  if (!enoughMemory(error)) {
     return false;
   }
 
@@ -539,8 +595,9 @@ void OnlineUpdateService::runInstall()
     fail(UI_TEXT("Firmware dosyası bu cihazın güncelleme alanına sığmıyor."));
     return;
   }
-  if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < AppConfig::OnlineUpdate::minimumFreeHeap) {
-    fail(UI_TEXT("Yetersiz bellek; güncelleme sunucusuna bağlanılamadı."));
+  String memoryError;
+  if (!enoughMemory(memoryError)) {
+    fail(memoryError);
     return;
   }
 
