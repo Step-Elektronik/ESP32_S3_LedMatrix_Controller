@@ -1,0 +1,9 @@
+{
+  "version": "0.18.3",
+  "file": "firmware-0.18.3-38ed2e4.bin",
+  "size": 1875984,
+  "sha256": "f90a1b4e005f89156b739b04538ed8a3734136c6ef35a33f605d8a8717d1ea1c",
+  "commit": "38ed2e4403205a77cec3ed234d7197cadfbf07c2",
+  "date": "2026-12-08T05:42:10Z",
+  "notes": "Sürüm 0.18.3: OTA testi için sürüm yükseltildi"
+}
